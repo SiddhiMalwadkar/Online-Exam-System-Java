@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Exam</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body {
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: white;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* Header */
+.exam-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+/* Timer */
+.timer {
+    background: rgba(255,255,255,0.1);
+    padding: 10px;
+    border-radius: 10px;
+    display: inline-block;
+    font-weight: 500;
+}
+
+/* Question Card */
+.card-box {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+}
+
+/* Options */
+.option {
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    transition: 0.2s;
+}
+
+.option:hover {
+    background: rgba(255,255,255,0.1);
+    cursor: pointer;
+}
+
+/* Submit Button */
+.btn-submit {
+    background: linear-gradient(45deg, #00c853, #64dd17);
+    border: none;
+    font-weight: 500;
+    transition: 0.3s;
+}
+
+.btn-submit:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+</style>
+</head>
+
+<body>
+
+<div class="container mt-5">
+
+    <div class="exam-header">
+        <h3> Exam</h3>
+        <div id="timer" class="timer"></div>
+    </div>
+
+    <div id="questionList"></div>
+
+    <button onclick="submitExam()" class="btn btn-submit w-100 mt-3">
+        Submit Exam
+    </button>
+
+</div>
+
+<script>
+
+let examId = localStorage.getItem("examId");
+let duration = localStorage.getItem("examDuration");
+let examTitle = localStorage.getItem("examTitle");
+
+let answers = {};
+let questionsData = [];
+
+function selectAnswer(qId, option){
+    answers[qId] = option;
+}
+
+function loadQuestions(){
+
+    fetch("http://localhost:8080/api/question/exam/" + examId)
+    .then(res => res.json())
+    .then(data => {
+
+        questionsData = data;
+
+        let html = "";
+
+        data.forEach((q, index) => {
+
+            html += `
+            <div class="card-box">
+
+                <h5>${index+1}. ${q.questionText}</h5>
+
+                <div class="option">
+                    <input type="radio" name="q${q.id}" onclick="selectAnswer(${q.id}, 'optiona')"> ${q.optiona}
+                </div>
+
+                <div class="option">
+                    <input type="radio" name="q${q.id}" onclick="selectAnswer(${q.id}, 'optionb')"> ${q.optionb}
+                </div>
+
+                <div class="option">
+                    <input type="radio" name="q${q.id}" onclick="selectAnswer(${q.id}, 'optionc')"> ${q.optionc}
+                </div>
+
+                <div class="option">
+                    <input type="radio" name="q${q.id}" onclick="selectAnswer(${q.id}, 'optiond')"> ${q.optiond}
+                </div>
+
+            </div>`;
+        });
+
+        document.getElementById("questionList").innerHTML = html;
+    });
+}
+
+let time = duration * 60;
+
+function startTimer(){
+
+    let timer = setInterval(() => {
+
+        let min = Math.floor(time / 60);
+        let sec = time % 60;
+
+        document.getElementById("timer").innerText =
+            "⏱ Time Left: " + min + ":" + (sec < 10 ? "0"+sec : sec);
+
+        time--;
+
+        if(time < 0){
+            clearInterval(timer);
+            alert("Time up!");
+            submitExam();
+        }
+
+    }, 1000);
+}
+
+
+// SUBMIT
+function submitExam(){
+
+    let score = 0;
+
+    questionsData.forEach(q => {
+        if(answers[q.id] === q.correctAnswer){
+            score += q.marks;
+        }
+    });
+
+    let user = JSON.parse(localStorage.getItem("user")); 
+
+    fetch("http://localhost:8080/api/result/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            score: score,
+            examTitle: examTitle,
+            user: { id: user.id } 
+        })
+    })
+    .then(() => {
+        alert("✅ Exam Submitted Successfully");
+        window.location.href = "student.html";
+    });
+}
+loadQuestions();
+startTimer();
+
+</script>
+
+</body>
+</html>

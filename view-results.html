@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>View Results</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body {
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: white;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* Card */
+.card-box {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    transition: 0.3s;
+}
+
+.card-box:hover {
+    transform: translateY(-3px);
+}
+
+/* Status */
+.status {
+    font-weight: 500;
+}
+
+.published {
+    color: #00e676;
+}
+
+.not-published {
+    color: #ff5252;
+}
+
+/* Buttons */
+.btn-success {
+    background: linear-gradient(45deg, #00c853, #64dd17);
+    border: none;
+}
+
+.btn-success:hover {
+    transform: scale(1.05);
+}
+
+.btn {
+    transition: 0.3s;
+}
+
+/* Title */
+h3 {
+    margin-bottom: 25px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container mt-5">
+
+    <h3 class="text-center">📊 Exam Results</h3>
+
+    <div id="resultList"></div>
+
+</div>
+
+<script>
+
+// LOAD RESULTS
+function loadResults(){
+
+    fetch("http://localhost:8080/api/result/all")
+    .then(res => res.json())
+    .then(data => {
+
+        let html = "";
+
+        if(data.length === 0){
+            html = "<p class='text-center'>No results found</p>";
+        } else {
+
+            data.forEach(r => {
+
+                html += `
+                <div class="card-box">
+
+                    <h5>${r.examTitle}</h5>
+
+                    <p>👤 Student: 
+                        <strong>${r.user ? r.user.username : "Unknown"}</strong>
+                    </p>
+
+                    <p>📊 Score: <strong>${r.score}</strong></p>
+
+                    <p class="status ${
+                        r.published ? "published" : "not-published"
+                    }">
+                        ${r.published ? "✅ Published" : "❌ Not Published"}
+                    </p>
+
+                    ${
+                        !r.published
+                        ? `<button class="btn btn-success mt-2"
+                                onclick="publish(${r.id})">
+                                 Publish Result
+                           </button>`
+                        : `<span class="badge bg-success mt-2">✔ Already Published</span>`
+                    }
+
+                </div>`;
+            });
+        }
+
+        document.getElementById("resultList").innerHTML = html;
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Error loading results");
+    });
+}
+
+
+// PUBLISH FUNCTION
+function publish(id){
+
+    fetch("http://localhost:8080/api/result/publish/" + id, {
+        method: "PUT"
+    })
+    .then(() => {
+        alert("✅ Result Published!");
+        loadResults();
+    })
+    .catch(() => {
+        alert("❌ Publish failed");
+    });
+}
+
+
+// INIT
+loadResults();
+
+</script>
+
+</body>
+</html>

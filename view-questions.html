@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Questions</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body {
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: white;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* Card */
+.card-box {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    transition: 0.3s;
+}
+
+.card-box:hover {
+    transform: translateY(-3px);
+}
+
+/* Options */
+.option {
+    background: rgba(255,255,255,0.1);
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    transition: 0.2s;
+}
+
+.option:hover {
+    background: rgba(255,255,255,0.15);
+}
+
+/* Correct Answer Highlight */
+.correct {
+    background: linear-gradient(45deg, #00c853, #64dd17) !important;
+    color: black;
+    font-weight: 500;
+}
+
+/* Buttons */
+.btn-warning {
+    background: linear-gradient(45deg, #f7971e, #ffd200);
+    border: none;
+    color: black;
+}
+
+.btn-danger {
+    transition: 0.3s;
+}
+
+.btn-danger:hover {
+    transform: scale(1.05);
+}
+
+.btn-primary {
+    background: linear-gradient(45deg, #4facfe, #00f2fe);
+    border: none;
+}
+
+.btn {
+    transition: 0.3s;
+}
+
+/* Title */
+h3 {
+    margin-bottom: 25px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container mt-5">
+
+    <h3 class="text-center">📄 Question Paper</h3>
+
+    <div id="questionList"></div>
+
+    <div class="text-center mt-4">
+        <button onclick="goBack()" class="btn btn-primary px-4">
+            ← Back to Dashboard
+        </button>
+    </div>
+
+</div>
+
+<script>
+
+let examId = localStorage.getItem("examId");
+
+// LOAD QUESTIONS
+function loadQuestions(){
+
+    fetch("http://localhost:8080/api/question/exam/" + examId)
+    .then(res => res.json())
+    .then(data => {
+
+        let html = "";
+
+        data.forEach((q, index) => {
+
+            html += `
+            <div class="card-box">
+
+                <h5>${index+1}. ${q.questionText}</h5>
+
+                <div class="option ${q.correctAnswer=='optiona'?'correct':''}">
+                    A. ${q.optiona}
+                </div>
+
+                <div class="option ${q.correctAnswer=='optionb'?'correct':''}">
+                    B. ${q.optionb}
+                </div>
+
+                <div class="option ${q.correctAnswer=='optionc'?'correct':''}">
+                    C. ${q.optionc}
+                </div>
+
+                <div class="option ${q.correctAnswer=='optiond'?'correct':''}">
+                    D. ${q.optiond}
+                </div>
+
+                <div class="mt-2 d-flex gap-2">
+                    <button class="btn btn-warning btn-sm"
+                        onclick="editQuestion(${q.id})">
+                         Edit
+                    </button>
+
+                    <button class="btn btn-danger btn-sm"
+                        onclick="deleteQuestion(${q.id})">
+                         Delete
+                    </button>
+                </div>
+
+            </div>`;
+        });
+
+        document.getElementById("questionList").innerHTML = html;
+    });
+}
+
+// DELETE
+function deleteQuestion(id){
+    fetch("http://localhost:8080/api/question/delete/" + id, {
+        method: "DELETE"
+    })
+    .then(() => loadQuestions());
+}
+
+// BACK
+function goBack(){
+    window.location.href = "faculty.html";
+}
+
+// EDIT
+function editQuestion(id){
+    localStorage.setItem("editId", id);
+    window.location.href = "edit-question.html";
+}
+
+// INIT
+loadQuestions();
+
+</script>
+
+</body>
+</html>

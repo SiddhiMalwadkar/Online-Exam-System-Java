@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Add Question</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body {
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: white;
+}
+
+/* Navbar */
+.navbar-custom {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px);
+    padding: 15px 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+/* Card */
+.card-box {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+}
+
+/* Inputs */
+.form-control {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: white;
+}
+
+.form-control::placeholder {
+    color: #ccc;
+}
+
+.form-control:focus {
+    box-shadow: none;
+    border: 1px solid #4facfe;
+    background: rgba(255,255,255,0.15);
+}
+
+/* Select */
+select.form-control {
+    background: rgba(255,255,255,0.1);
+    color: white;
+}
+
+/* Buttons */
+.btn-primary {
+    background: linear-gradient(45deg, #4facfe, #00f2fe);
+    border: none;
+    transition: 0.3s;
+}
+
+.btn-primary:hover {
+    transform: scale(1.03);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.btn-secondary {
+    background: #6c757d;
+    border: none;
+}
+
+.btn-light {
+    transition: 0.3s;
+}
+
+.btn-light:hover {
+    transform: scale(1.05);
+}
+
+/* Headings */
+h5, h6 {
+    margin-top: 10px;
+    margin-bottom: 10px;
+    font-weight: 500;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="navbar-custom d-flex justify-content-between align-items-center">
+    <h4>Add Question</h4>
+    <button class="btn btn-light" onclick="goBack()"> Back</button>
+</div>
+
+<div class="container mt-5">
+
+    <div class="card-box">
+
+        <h5 class="mb-4">Create New Question</h5>
+
+        <input id="question" class="form-control mb-3" placeholder="Enter your question here">
+
+        <h6>Options</h6>
+        <input id="a" class="form-control mb-2" placeholder="Option 1">
+        <input id="b" class="form-control mb-2" placeholder="Option 2">
+        <input id="c" class="form-control mb-2" placeholder="Option 3">
+        <input id="d" class="form-control mb-3" placeholder="Option 4">
+
+        <h6>Marks</h6>
+        <input id="marks" type="number" class="form-control mb-3" placeholder="Enter marks">
+
+        <h6>Correct Answer</h6>
+        <select id="correct" class="form-control mb-4">
+            <option>optiona</option>
+            <option>optionb</option>
+            <option>optionc</option>
+            <option>optiond</option>
+        </select>
+
+        <button onclick="saveQuestion()" class="btn btn-primary w-100 mb-3">
+             Save Question
+        </button>
+
+        <button class="btn btn-secondary w-100" onclick="viewQuestions()">
+            View All Questions
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+const BASE_URL = "http://localhost:8080/api";
+
+function saveQuestion(){
+
+    let examId = localStorage.getItem("examId");
+
+    if(!question.value || !a.value || !b.value || !c.value || !d.value || !marks.value){
+        alert("Fill all fields");
+        return;
+    }
+
+    fetch(BASE_URL + "/question/add/" + examId, {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+            questionText: question.value,
+            optiona: a.value,
+            optionb: b.value,
+            optionc: c.value,
+            optiond: d.value,
+            correctAnswer: correct.value,
+            marks: parseInt(marks.value)
+        })
+    })
+    .then(res => res.json())
+    .then(() => {
+        alert("✅ Question Saved");
+
+        question.value = "";
+        a.value = "";
+        b.value = "";
+        c.value = "";
+        d.value = "";
+        marks.value = "";
+
+        location.reload();
+    })
+    .catch(err => {
+        console.error(err);
+        alert("❌ Error saving question");
+    });
+}
+
+function goBack(){
+    window.location.href = "faculty.html";
+}
+
+function viewQuestions(){
+    let examId = localStorage.getItem("examId");
+
+    if(!examId){
+        alert("Exam not found");
+        return;
+    }
+
+    window.location.href = "view-questions.html";
+}
+
+</script>
+
+</body>
+</html>

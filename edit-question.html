@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Edit Question</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body {
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: white;
+}
+
+/* Card */
+.card-box {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+}
+
+/* Inputs */
+.form-control {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: white;
+}
+
+.form-control::placeholder {
+    color: #ccc;
+}
+
+.form-control:focus {
+    box-shadow: none;
+    border: 1px solid #4facfe;
+    background: rgba(255,255,255,0.15);
+}
+
+/* Button */
+.btn-update {
+    background: linear-gradient(45deg, #f7971e, #ffd200);
+    border: none;
+    color: black;
+    font-weight: 500;
+    transition: 0.3s;
+}
+
+.btn-update:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+/* Title */
+.title {
+    text-align: center;
+    margin-bottom: 20px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container d-flex justify-content-center align-items-center vh-100">
+
+    <div class="card-box w-100" style="max-width: 500px;">
+
+        <h3 class="title"> Edit Question</h3>
+
+        <input id="question" class="form-control mb-3" placeholder="Question">
+        <input id="a" class="form-control mb-2" placeholder="Option A">
+        <input id="b" class="form-control mb-2" placeholder="Option B">
+        <input id="c" class="form-control mb-2" placeholder="Option C">
+        <input id="d" class="form-control mb-3" placeholder="Option D">
+
+        <button onclick="updateQuestion()" class="btn btn-update w-100">
+            Update Question
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+let id = localStorage.getItem("editId");
+
+
+fetch("http://localhost:8080/api/question/" + id)
+.then(res => res.json())
+.then(q => {
+    question.value = q.questionText;
+    a.value = q.optiona;
+    b.value = q.optionb;
+    c.value = q.optionc;
+    d.value = q.optiond;
+});
+
+// update
+function updateQuestion(){
+    fetch("http://localhost:8080/api/question/update/" + id, {
+        method: "PUT",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+            questionText: question.value,
+            optiona: a.value,
+            optionb: b.value,
+            optionc: c.value,
+            optiond: d.value
+        })
+    })
+    .then(() => {
+        alert("✅ Updated Successfully");
+        window.location.href = "view-questions.html";
+    });
+}
+
+</script>
+
+</body>
+</html>
